@@ -21,9 +21,9 @@ Read the bad reviews of anything, a restaurant, a hotel, an app, and you expect 
 
 ## See more
 
-![Tableau dashboard: storms, topics, price complaints and canceling](reports/figures/tableau_dashboard.png)
+[![Tableau dashboard: storms, topics, price complaints and canceling](reports/figures/tableau_dashboard.png)](https://public.tableau.com/app/profile/viet.nguyen6121/viz/review_storms_v5/Reviewstorms)
 
-- [Tableau dashboard](reports/tableau_dashboard.twbx) (opens in the free Tableau Public app)
+- [Live Tableau dashboard](https://public.tableau.com/app/profile/viet.nguyen6121/viz/review_storms_v5/Reviewstorms) ([workbook file](reports/tableau_dashboard.twbx))
 - [One-page memo](reports/memo.md)
 - [Notebook with the full analysis](notebooks/analysis.ipynb)
 - [HTML dashboard](reports/dashboard.html) (download it and open it in a browser)
