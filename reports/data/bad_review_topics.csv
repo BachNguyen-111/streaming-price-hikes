@@ -1,0 +1,17 @@
+service,topic,bad_reviews,price_complaints,cancel
+Disney+,ads,1034,234,135
+Disney+,billing,127,19,57
+Disney+,boycott,1927,33,635
+Disney+,bugs,1655,150,140
+Disney+,content,400,42,38
+Disney+,other,553,14,54
+Disney+,password_sharing,132,30,29
+Disney+,price,247,244,68
+Netflix,ads,466,132,59
+Netflix,billing,132,26,62
+Netflix,boycott,447,27,147
+Netflix,bugs,1489,188,150
+Netflix,content,2076,202,180
+Netflix,other,869,31,60
+Netflix,password_sharing,1598,543,408
+Netflix,price,1067,1059,278

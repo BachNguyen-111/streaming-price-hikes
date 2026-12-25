@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everyone blames the price</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 20px; color: #191919; background: #fff; }
+  h1 { font-size: 28px; margin-bottom: 8px; }
+  h2 { font-size: 19px; margin: 40px 0 4px; }
+  p { line-height: 1.5; margin: 6px 0; }
+  .note { color: #666; font-size: 14px; }
+  .numbers { display: flex; flex-wrap: wrap; gap: 32px; margin: 24px 0; }
+  .numbers div { flex: 1 1 200px; }
+  .numbers b { display: block; font-size: 30px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin: 12px 0; font-size: 15px; }
+  select { padding: 6px; font-size: 15px; }
+  .chart { overflow-x: auto; }
+  svg { width: 100%; min-width: 620px; }
+  svg text { font-size: 13px; fill: #666; }
+  svg .dark { fill: #191919; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<h1>Everyone blames the price. The reviews say otherwise.</h1>
+<p>US App Store reviews of Netflix and Disney+, June 2023 to December 2026. A bad review has 1 or 2 stars.</p>
+
+<div class="numbers">
+  <div><b>9 storms</b>of bad reviews in 3.5 years, none mainly about price</div>
+  <div><b>8 days</b>is the longest any storm lasted</div>
+  <div><b>8 weeks</b>after two Netflix price increases, price complaints were still high</div>
+</div>
+
+<h2>Bad reviews per day</h2>
+<p class="note">Dashed orange lines are price increases. Hover over the numbered storms.</p>
+<div class="filters"><label>App: <select id="service"><option>Netflix</option><option>Disney+</option></select></label></div>
+<div class="chart"><svg id="days" viewBox="0 0 900 320" role="img" aria-label="Bad reviews per day with storms and price increases"></svg></div>
+<div class="chart"><table id="storms"></table></div>
+
+<h2>What bad reviews are about</h2>
+<p class="note">Main topic of each bad review in the weeks around the price increases.</p>
+<div class="chart"><svg id="topics" viewBox="0 0 900 260" role="img" aria-label="Main topic of bad reviews"></svg></div>
+
+<h2>Price is a slow burn</h2>
+<p class="note">Share of all reviews that complain about price. Gray: 28 days before the increase. Blue: first 10 days after. Hover for counts.</p>
+<div class="filters"><label><input type="checkbox" id="cleaned" checked> Remove off-topic reviews (the anime and the Kimmel storm)</label></div>
+<div class="chart"><svg id="bars" viewBox="0 0 900 330" role="img" aria-label="Share before and after each increase"></svg></div>
+
+<h2>Week by week after an increase</h2>
+<p class="note">Dots mark weeks clearly above the level before the increase. The dashed line is that level.</p>
+<div class="filters"><label>Price increase: <select id="event"></select></label></div>
+<div class="chart"><svg id="weeks" viewBox="0 0 900 300" role="img" aria-label="Weekly share after the increase"></svg></div>
+
+<p class="note">Topics and price complaints were tagged by an AI model (Claude Haiku 5.5). Reviewers are not a random sample of customers, and reviews do not show who really cancels. The off-topic removal was added after the first results were seen.</p>
+
+<script>
+const daily = DAILY_DATA;
+const storms = STORMS_DATA;
+const increases = INCREASES_DATA;
+const topics = TOPICS_DATA;
+const bars = BARS_DATA;
+const weeks = WEEKS_DATA;
+const get = id => document.getElementById(id);
+
+for (const name of new Set(weeks.map(w => w.event))) get("event").add(new Option(name));
+get("event").value = "Netflix Mar 2026";
+
+function drawDays() {
+  const service = get("service").value;
+  const first = new Date("2023-06-01"), last = new Date("2026-12-31");
+  const x = date => 50 + 840 * (new Date(date) - first) / (last - first);
+  const y = n => 290 - n * 0.33;
+  let svg = "";
+  for (const n of [0, 200, 400, 600, 800])
+    svg += `<line x1="50" x2="890" y1="${y(n)}" y2="${y(n)}" stroke="#eee"/><text x="42" y="${y(n) + 4}" text-anchor="end">${n}</text>`;
+  for (const year of [2024, 2025, 2026])
+    svg += `<text x="${x(year + "-01-01")}" y="312" text-anchor="middle">Jan ${year}</text>`;
+  for (const [app, date] of increases)
+    if (app === service) svg += `<line x1="${x(date)}" x2="${x(date)}" y1="15" y2="290" stroke="#f47230" stroke-width="2" stroke-dasharray="6 4"><title>Price increase, ${date}</title></line>`;
+  const points = daily.filter(d => d[0] === service).map(d => x(d[1]).toFixed(1) + "," + y(d[2]).toFixed(1));
+  svg += `<polyline fill="none" stroke="#257de0" stroke-width="1.5" points="${points.join(" ")}"/>`;
+
+  let table = "<tr><th></th><th>Storm</th><th>Started</th><th>Days</th><th>Bad reviews on the worst day</th></tr>";
+  storms.filter(s => s.service === service).forEach((s, i) => {
+    const cx = x(s.start) - 14, cy = y(s.worst_day) - (i % 2 ? 32 : 10);
+    svg += `<g><title>${s.cause}: ${s.worst_day} bad reviews on the worst day</title>
+      <circle cx="${cx}" cy="${cy}" r="10" fill="#191919"/>
+      <text x="${cx}" y="${cy + 4}" text-anchor="middle" style="fill:#fff">${i + 1}</text></g>`;
+    table += `<tr><td>${i + 1}</td><td>${s.cause}</td><td>${s.start}</td><td>${s.days}</td><td>${s.worst_day}</td></tr>`;
+  });
+  get("days").innerHTML = svg;
+  get("storms").innerHTML = table;
+
+  let bar = "";
+  [...topics].sort((a, b) => b[service] - a[service]).forEach((t, i) => {
+    const color = t.topic === "Price" ? "#f47230" : "#a8a8a8";
+    bar += `<text class="dark" x="160" y="${i * 32 + 22}" text-anchor="end">${t.topic}</text>
+      <rect x="172" y="${i * 32 + 7}" width="${t[service] * 18}" height="21" rx="3" fill="${color}"/>
+      <text class="dark" x="${180 + t[service] * 18}" y="${i * 32 + 22}">${t[service].toFixed(0)}%</text>`;
+  });
+  get("topics").innerHTML = bar;
+}
+
+function drawBars() {
+  let svg = "";
+  bars.filter(b => b.cleaned === get("cleaned").checked).forEach((b, i) => {
+    const y = 10 + i * 53;
+    svg += `<g><title>${b.event}: ${b.count_before} of ${b.reviews_before} before, ${b.count_after} of ${b.reviews_after} after. Change ${b.change.toFixed(1)} points (${b.low.toFixed(1)} to ${b.high.toFixed(1)})</title>
+      <rect x="0" y="${y - 6}" width="900" height="50" fill="transparent"/>
+      <text class="dark" x="140" y="${y + 23}" text-anchor="end">${b.event}</text>
+      <rect x="155" y="${y}" width="${b["before_%"] * 18}" height="17" rx="3" fill="#a8a8a8"/>
+      <text x="${162 + b["before_%"] * 18}" y="${y + 13}">${b["before_%"].toFixed(1)}%</text>
+      <rect x="155" y="${y + 19}" width="${b["after_%"] * 18}" height="17" rx="3" fill="#257de0"/>
+      <text class="dark" x="${162 + b["after_%"] * 18}" y="${y + 32}">${b["after_%"].toFixed(1)}%${b.low > 0 ? " (clear rise)" : ""}</text></g>`;
+  });
+  get("bars").innerHTML = svg;
+}
+
+function drawWeeks() {
+  const data = weeks.filter(w => w.cleaned === get("cleaned").checked && w.event === get("event").value);
+  const x = week => 80 + (week - 1) * 110;
+  const y = share => 260 - share * 6;
+  let svg = "";
+  for (const n of [0, 10, 20, 30, 40])
+    svg += `<line x1="55" x2="880" y1="${y(n)}" y2="${y(n)}" stroke="#eee"/><text x="45" y="${y(n) + 4}" text-anchor="end">${n}%</text>`;
+  const before = data[0]["before_%"];
+  svg += `<line x1="55" x2="880" y1="${y(before)}" y2="${y(before)}" stroke="#666" stroke-dasharray="5 4"/>`;
+  svg += `<polyline fill="none" stroke="#257de0" stroke-width="2" points="${data.map(w => x(w.week) + "," + y(w["share_%"])).join(" ")}"/>`;
+  for (const w of data)
+    svg += `<circle cx="${x(w.week)}" cy="${y(w["share_%"])}" r="${w.raised ? 6 : 0}" fill="#257de0"/>
+      <text class="dark" x="${x(w.week)}" y="${y(w["share_%"]) - 13}" text-anchor="middle">${w["share_%"].toFixed(1)}%</text>
+      <text x="${x(w.week)}" y="285" text-anchor="middle">Week ${w.week}</text>`;
+  get("weeks").innerHTML = svg;
+}
+
+function draw() { drawDays(); drawBars(); drawWeeks(); }
+for (const id of ["service", "cleaned", "event"]) get(id).onchange = draw;
+draw();
+</script>
+</body>
+</html>

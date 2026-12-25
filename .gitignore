@@ -1,0 +1,16 @@
+# Raw and processed review data never goes into git
+data/raw/
+data/processed/
+
+# Holds one row per review
+*.xlsx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Secrets
+.env

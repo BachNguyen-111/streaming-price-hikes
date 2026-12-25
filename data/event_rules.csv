@@ -1,0 +1,8 @@
+event_id,use_for_size,use_for_recovery,days_used,flag,reason
+DIS-2023-10,0,0,56,rating_step,New star ratings a day rose about tenfold between day 2 and day 11; reported separately
+NFX-2023-10,1,1,56,no_clean_control,Disney+ raised prices the same month; before/after comparison only
+DIS-2024-10,1,1,56,,
+NFX-2025-01,1,0,10,rating_step,New star ratings a day rose about tenfold between day 10 and day 13; only days 0 to 9 are used
+DIS-2025-10,1,1,56,boycott,Jimmy Kimmel boycott falls inside the baseline; report results with and without this event
+NFX-2026-03,1,1,56,,
+DIS-2026-09,1,1,56,,
