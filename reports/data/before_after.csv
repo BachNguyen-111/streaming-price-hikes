@@ -1,0 +1,13 @@
+service,price_increase,period,reviews,price_complaints
+Disney+,Disney+ Aug 2024,After,340,19
+Disney+,Disney+ Aug 2024,Before,982,42
+Disney+,Disney+ Sep 2025,After,147,25
+Disney+,Disney+ Sep 2025,Before,816,69
+Disney+,Disney+ Sep 2026,After,140,31
+Disney+,Disney+ Sep 2026,Before,340,60
+Netflix,Netflix Jan 2025,After,302,98
+Netflix,Netflix Jan 2025,Before,729,126
+Netflix,Netflix Mar 2026,After,628,132
+Netflix,Netflix Mar 2026,Before,1280,135
+Netflix,Netflix Oct 2023,After,169,52
+Netflix,Netflix Oct 2023,Before,417,64

@@ -1,4 +1,4 @@
-# Makes the four small tables used by the notebook. They hold counts only, no review text.
+# Makes the five small tables used by the notebook and the Tableau dashboard. They hold counts only, no review text.
 
 import sqlite3
 import pandas as pd
@@ -20,6 +20,13 @@ daily = bad.groupby(["service", "review_date"]).agg(
     bad_reviews=("review_id", "size"),
     price_words=("price_words", "sum"),
 ).reset_index()
+daily["review_date"] = pd.to_datetime(daily["review_date"])
+days_filled = []
+for service, d in daily.groupby("service"):
+    d = d.set_index("review_date")[["bad_reviews", "price_words"]].asfreq("D", fill_value=0)  # days without bad reviews count as 0
+    d.insert(0, "service", service)
+    days_filled.append(d.reset_index())
+daily = pd.concat(days_filled)[["service", "review_date", "bad_reviews", "price_words"]]
 daily.to_csv("reports/data/bad_reviews_daily.csv", index=False)
 
 # 2. What each storm was about. The causes were found by reading the reviews.
@@ -53,6 +60,17 @@ con.execute("CREATE INDEX idx_tags ON tags (review_id)")
 con.executescript(open("sql/event_days.sql").read())
 days = pd.read_sql("SELECT * FROM event_days", con)
 days.to_csv("reports/data/event_days.csv", index=False)
+
+# 5. Before and after each price increase, off-topic reviews removed (for Tableau)
+names = {"NFX-2023-10": "Netflix Oct 2023", "NFX-2025-01": "Netflix Jan 2025", "NFX-2026-03": "Netflix Mar 2026",
+         "DIS-2024-10": "Disney+ Aug 2024", "DIS-2025-10": "Disney+ Sep 2025", "DIS-2026-09": "Disney+ Sep 2026"}
+ba = days[(days["store"] == "app_store") & (days["raised_price"] == 1) & (days["day_n"] < 10)].copy()
+ba["price_increase"] = ba["event_id"].map(names)
+ba["period"] = ba["day_n"].apply(lambda n: "Before" if n < 0 else "After")
+ba["reviews"] = ba["reviews"] - ba["off_topic"]
+ba["price_complaints"] = ba["price"] - ba["off_topic_price"]
+ba = ba.groupby(["service", "price_increase", "period"])[["reviews", "price_complaints"]].sum().astype(int)
+ba.reset_index().to_csv("reports/data/before_after.csv", index=False)
 
 print(len(daily), "days,", len(storms), "storms,", len(tags), "tagged reviews")
 con.close()

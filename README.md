@@ -21,9 +21,12 @@ Read the bad reviews of anything, a restaurant, a hotel, an app, and you expect 
 
 ## See more
 
+![Tableau dashboard: storms, topics, price complaints and canceling](reports/figures/tableau_dashboard.png)
+
+- [Tableau dashboard](reports/tableau_dashboard.twbx) (opens in the free Tableau Public app)
 - [One-page memo](reports/memo.md)
 - [Notebook with the full analysis](notebooks/analysis.ipynb)
-- [Dashboard](reports/dashboard.html) (download it and open it in a browser)
+- [HTML dashboard](reports/dashboard.html) (download it and open it in a browser)
 
 ## How I did it
 
@@ -33,6 +36,7 @@ Read the bad reviews of anything, a restaurant, a hotel, an app, and you expect 
 4. **Tagged** the 33,827 reviews around the price increases with Claude Haiku 5.5: main topic, price complaint, mention of canceling.
 5. **Compared** before and after each increase with SQL, pandas and 95% confidence intervals.
 6. **Rebuilt** the results in Excel with formulas, and made every chart in the memo there.
+7. **Built** a one-page Tableau dashboard with a filter for each service.
 
 I started with a simpler question and [wrote down my guesses](reports/00_problem_definition.md) before looking. I expected price complaints to jump by 80 points and fade in 3 weeks. They rose by 15 at most and had not faded after 8 weeks. The storms were the surprise on the way.
 
@@ -56,4 +60,4 @@ pip install -r requirements.txt
 
 `notebooks/analysis.ipynb` runs from the small files in `reports/data/`. The steps before it need the raw reviews.
 
-**Tools:** Python (pandas), SQL (SQLite), Excel, Claude API, HTML and JavaScript.
+**Tools:** Python (pandas), SQL (SQLite), Excel, Tableau, Claude API, HTML and JavaScript.
